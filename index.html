@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7f3">
+  <meta name="referrer" content="no-referrer">
+  <title>EPUB 水印打包</title>
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="top"><div class="wrap brand"><img src="icon.svg" alt=""><strong>EPUB 水印打包</strong><span>文件在本机处理</span></div></header>
+  <main class="wrap">
+    <nav aria-label="功能">
+      <button data-view="order" aria-current="page">订单打包</button><button data-view="detect">检测标记</button><button data-view="records">买家记录</button><button data-view="keys">密钥备份</button>
+    </nav>
+    <p id="notice" role="status" hidden></p>
+    <section id="order" class="view">
+      <h1>订单打包</h1>
+      <div class="grid">
+        <section class="card">
+          <h2>选择书籍</h2>
+          <div class="buttons">
+            <label class="button primary" for="folder-input">选择书的文件夹</label>
+            <label class="button" for="file-input">添加 EPUB</label>
+            <input id="folder-input" class="picker" type="file" webkitdirectory multiple>
+            <input id="file-input" class="picker" type="file" accept=".epub,application/epub+zip" multiple>
+          </div>
+          <p class="hint">整夹选入时保留子文件夹。手机没有整夹选项时，可在「文件」中多选 EPUB。</p>
+          <div id="selection-count" role="status">已选 0 个 EPUB</div>
+          <ul id="selection"></ul>
+        </section>
+        <section class="card">
+          <h2>买家与水印</h2>
+          <form id="order-form">
+            <div class="fields">
+              <label>买家名<input id="buyer" required autocomplete="off" placeholder="ZIP 用这个名字"></label>
+              <label>水印标记<input id="marker" required maxlength="64" autocomplete="off" placeholder="例如 111111"></label>
+              <label>订单号<input id="number" autocomplete="off" placeholder="选填"></label>
+              <label>备注<input id="note" placeholder="选填"></label>
+            </div>
+            <div class="buttons action-row"><button class="primary" id="run" disabled>写入标记并生成 ZIP</button></div>
+          </form>
+          <div id="progress" hidden><progress id="bar" max="100" value="0"></progress><p id="progress-text" role="status"></p></div>
+          <div id="output" hidden>
+            <strong id="output-name"></strong>
+            <div class="buttons">
+              <button class="primary" id="download-order">下载 ZIP</button><button id="share-order" hidden>分享到手机应用</button>
+              <a class="button" href="https://pan.baidu.com/" target="_blank" rel="noopener noreferrer">打开百度网盘</a>
+            </div>
+            <p class="hint">ZIP 无密码、无压缩。下载后可在百度网盘里上传；手机分享菜单有百度网盘时，也可直接选它。</p>
+          </div>
+        </section>
+      </div>
+      <details class="card">
+        <summary>用小票或书名匹配书库</summary>
+        <p class="hint">先选择总书库，这里会按书名匹配整夹。</p>
+        <div class="buttons"><label for="library-input" class="button">选择总书库</label><input id="library-input" class="picker" type="file" webkitdirectory multiple>
+        <label for="image-input" class="button">读取小票截图</label><input id="image-input" class="picker" type="file" accept="image/*"></div>
+        <p id="library-status" class="hint">尚未载入书库</p>
+        <label>书名或小票识别文字<textarea id="match-text" rows="4" placeholder="例如《逐夏》，一行一本也可以"></textarea></label>
+        <div class="buttons"><button id="match-run">匹配书库</button><span id="match-status" role="status"></span></div>
+        <ul id="match-list"></ul>
+      </details>
+    </section>
+    <section id="detect" class="view" hidden>
+      <h1>检测标记</h1>
+      <div class="card"><label class="button primary" for="detect-file">选择 EPUB、TXT 或 HTML</label><input id="detect-file" class="picker" type="file" accept=".epub,.txt,.html,.htm,.xhtml">
+      <p id="detect-status" role="status"></p><ul id="detect-list"></ul></div>
+    </section>
+    <section id="records" class="view" hidden>
+      <h1>买家记录</h1>
+      <div class="card">
+        <label>查找记录<input id="record-search" type="search" placeholder="买家、书名、订单号或标记"></label>
+        <div class="buttons"><button id="export-records">导出 CSV</button><label class="button" for="import-records">导入 CSV</label><input id="import-records" class="picker" type="file" accept=".csv,text/csv"></div>
+        <ul id="records-list"></ul>
+      </div>
+    </section>
+    <section id="keys" class="view" hidden>
+      <h1>密钥备份</h1>
+      <div class="card">
+        <p id="key-status"></p>
+        <p class="hint">手机和电脑可通过导入同一份 <code>secret.key</code> 与登记表继续识别水印。</p>
+        <div class="buttons"><button id="save-key" class="primary">下载密钥</button><label class="button" for="load-key">导入密钥</label><input id="load-key" class="picker" type="file" accept=".key,.txt"><button id="new-key">新建密钥</button></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
